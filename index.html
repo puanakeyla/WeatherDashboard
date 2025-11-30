@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akeyla Weather Hub | Professional Weather Intelligence</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app light-theme">
+        <!-- Background Elements -->
+        <div class="background-elements">
+            <div class="bg-circle circle-1"></div>
+            <div class="bg-circle circle-2"></div>
+            <div class="bg-circle circle-3"></div>
+        </div>
+
+        <div class="container">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-satellite-dish"></i>
+                        <div class="logo-text">
+                            <h1>Akeyla Weather Hub</h1>
+                            <span class="badge">PRO</span>
+                        </div>
+                    </div>
+                    <div class="tagline-container">
+                        <p class="tagline">Advanced Meteorological Intelligence Platform</p>
+                        <div class="status-indicator">
+                            <span class="status-dot"></span>
+                            <span class="status-text">LIVE</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <div class="control-group">
+                        <div class="user-greeting">
+                            <i class="fas fa-user"></i>
+                            <span>Welcome to Akeyla Hub</span>
+                        </div>
+                        <button class="control-btn" id="themeToggle" title="Toggle Theme">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <button class="control-btn" id="unitToggle" title="Toggle Unit">
+                            <span class="unit-text">°C</span>
+                        </button>
+                        <button class="control-btn" id="refreshBtn" title="Refresh Data">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Search Section -->
+                <section class="search-section">
+                    <div class="search-card">
+                        <div class="search-header">
+                            <div class="section-title">
+                                <h2><i class="fas fa-search-location"></i> Global Weather Intelligence</h2>
+                                <div class="feature-badges">
+                                    <span class="feature-badge">Real-time</span>
+                                    <span class="feature-badge">Accurate</span>
+                                    <span class="feature-badge">Global</span>
+                                </div>
+                            </div>
+                            <p>Access comprehensive weather data for any location worldwide with Akeyla's advanced forecasting technology</p>
+                        </div>
+                        
+                        <div class="search-container">
+                            <div class="search-input-group">
+                                <i class="fas fa-search search-icon"></i>
+                                <input 
+                                    type="text" 
+                                    id="cityInput" 
+                                    placeholder="Enter city, coordinates, or landmark (e.g., Jakarta, 40.7128°N 74.0060°W, Eiffel Tower)..."
+                                    autocomplete="off"
+                                >
+                                <button class="search-btn" id="searchBtn">
+                                    <i class="fas fa-satellite"></i>
+                                    <span>Analyze</span>
+                                </button>
+                            </div>
+                            <div id="suggestions" class="suggestions-dropdown"></div>
+                        </div>
+
+                        <!-- Quick Access -->
+                        <div class="quick-access">
+                            <h4><i class="fas fa-bolt"></i> Quick Access</h4>
+                            <div class="quick-cities">
+                                <button class="quick-city" onclick="weatherApp.selectSuggestion('Jakarta')">Jakarta</button>
+                                <button class="quick-city" onclick="weatherApp.selectSuggestion('London')">London</button>
+                                <button class="quick-city" onclick="weatherApp.selectSuggestion('Tokyo')">Tokyo</button>
+                                <button class="quick-city" onclick="weatherApp.selectSuggestion('New York')">New York</button>
+                                <button class="quick-city" onclick="weatherApp.selectSuggestion('Sydney')">Sydney</button>
+                            </div>
+                        </div>
+
+                        <!-- Favorites Section -->
+                        <div class="favorites-section">
+                            <div class="favorites-header">
+                                <h3><i class="fas fa-star"></i> Managed Locations</h3>
+                                <span class="favorites-count" id="favoritesCount">0 locations</span>
+                            </div>
+                            <div id="favoritesContainer" class="favorites-container">
+                                <div class="no-favorites">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <p>No managed locations yet</p>
+                                    <small>Search and add locations to your managed list</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="loading-state">
+                    <div class="loading-spinner">
+                        <div class="spinner-circle"></div>
+                    </div>
+                    <div class="loading-content">
+                        <p>Initializing Akeyla Weather Systems</p>
+                        <small>Processing meteorological data...</small>
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+                <!-- Weather Display -->
+                <div id="weatherDisplay" class="weather-display" style="display: none;">
+                    <!-- Current Weather -->
+                    <section class="current-weather-section">
+                        <div class="section-header-main">
+                            <h2><i class="fas fa-map-marker-alt"></i> Current Conditions</h2>
+                            <div class="data-source">
+                                <i class="fas fa-satellite"></i>
+                                <span>Live Satellite Data</span>
+                            </div>
+                        </div>
+                        <div class="current-weather-card">
+                            <div class="weather-header">
+                                <div class="location-info">
+                                    <div class="location-main">
+                                        <h2 id="cityName">-</h2>
+                                        <div class="coordinates" id="coordinates">-</div>
+                                    </div>
+                                    <div class="location-meta">
+                                        <p class="location-subtitle" id="lastUpdated">Last updated: -</p>
+                                        <div class="data-quality">
+                                            <i class="fas fa-shield-alt"></i>
+                                            <span>High Accuracy Data</span>
+                                        </div>
+                                    </div>
+                                    <div class="favorite-actions">
+                                        <button class="favorite-control add" id="addFavoriteBtn">
+                                            <i class="fas fa-heart"></i>
+                                            <span>Add Favorite</span>
+                                        </button>
+                                        <button class="favorite-control remove" id="removeFavoriteBtn">
+                                            <i class="fas fa-heart-broken"></i>
+                                            <span>Remove Favorite</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="weather-badge" id="weatherCondition">
+                                    <i class="fas fa-sun"></i>
+                                    <span class="condition-text" id="conditionText">-</span>
+                                </div>
+                            </div>
+
+                            <div class="weather-main-content">
+                                <div class="temperature-section">
+                                    <div class="current-temperature" id="temperature">-</div>
+                                    <div class="feels-like" id="feelsLike">RealFeel® -</div>
+                                    <div class="temp-range" id="tempRange">
+                                        <span class="temp-high" id="tempHigh">H: -</span>
+                                        <span class="temp-low" id="tempLow">L: -</span>
+                                    </div>
+                                </div>
+                                <div class="weather-visual">
+                                    <div class="weather-icon-container">
+                                        <img id="weatherIcon" src="" alt="Weather condition" class="weather-icon-large">
+                                        <div class="icon-overlay">
+                                            <i class="fas fa-satellite-dish"></i>
+                                        </div>
+                                    </div>
+                                    <div class="weather-description" id="weatherDescription">-</div>
+                                    <div class="weather-alerts" id="weatherAlerts">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        <span>No active weather alerts</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="weather-stats-grid">
+                                <div class="weather-stat">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-tint"></i>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-value" id="humidityValue">-</div>
+                                        <div class="stat-label">Humidity Index</div>
+                                        <div class="stat-trend" id="humidityTrend">-</div>
+                                    </div>
+                                </div>
+                                <div class="weather-stat">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-wind"></i>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-value" id="windSpeedValue">-</div>
+                                        <div class="stat-label">Wind Velocity</div>
+                                        <div class="stat-trend" id="windTrend">-</div>
+                                    </div>
+                                </div>
+                                <div class="weather-stat">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-temperature-low"></i>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-value" id="pressureValue">-</div>
+                                        <div class="stat-label">Atmospheric Pressure</div>
+                                        <div class="stat-trend" id="pressureTrend">-</div>
+                                    </div>
+                                </div>
+                                <div class="weather-stat">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-eye"></i>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-value" id="visibilityValue">-</div>
+                                        <div class="stat-label">Visibility Range</div>
+                                        <div class="stat-trend" id="visibilityTrend">-</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Additional Metrics -->
+                            <div class="additional-metrics">
+                                <div class="metric-item">
+                                    <span class="metric-label">UV Index</span>
+                                    <div class="metric-value" id="uvIndex">-</div>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Dew Point</span>
+                                    <div class="metric-value" id="dewPoint">-</div>
+                                </div>
+                                <div class="metric-item">
+                                    <span class="metric-label">Cloud Cover</span>
+                                    <div class="metric-value" id="cloudCover">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 5-Day Forecast -->
+                    <section class="forecast-section">
+                        <div class="section-header-main">
+                            <h2><i class="fas fa-calendar-week"></i> 5-Day Advanced Forecast</h2>
+                            <div class="forecast-info">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Predictive Analytics</span>
+                            </div>
+                        </div>
+                        <div class="forecast-navigation">
+                            <button class="nav-btn active">Detailed</button>
+                            <button class="nav-btn">Summary</button>
+                            <button class="nav-btn">Charts</button>
+                        </div>
+                        <div id="forecastContainer" class="forecast-grid"></div>
+                    </section>
+
+                    <!-- Additional Info -->
+                    <section class="additional-info">
+                        <div class="info-cards">
+                            <div class="info-card sunrise">
+                                <div class="info-icon">
+                                    <i class="fas fa-sun"></i>
+                                </div>
+                                <div class="info-content">
+                                    <div class="info-value" id="sunriseTime">-</div>
+                                    <div class="info-label">Sunrise</div>
+                                    <div class="info-duration" id="dayLength">-</div>
+                                </div>
+                            </div>
+                            <div class="info-card sunset">
+                                <div class="info-icon">
+                                    <i class="fas fa-moon"></i>
+                                </div>
+                                <div class="info-content">
+                                    <div class="info-value" id="sunsetTime">-</div>
+                                    <div class="info-label">Sunset</div>
+                                    <div class="info-duration" id="nightLength">-</div>
+                                </div>
+                            </div>
+                            <div class="info-card aqi">
+                                <div class="info-icon">
+                                    <i class="fas fa-wind"></i>
+                                </div>
+                                <div class="info-content">
+                                    <div class="info-value" id="airQuality">-</div>
+                                    <div class="info-label">Air Quality</div>
+                                    <div class="info-duration" id="aqiLevel">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Data Source Footer -->
+                    <div class="data-source-footer">
+                        <div class="source-info">
+                            <i class="fas fa-database"></i>
+                            <span>Powered by Akeyla Weather Systems & OpenWeatherMap API</span>
+                        </div>
+                        <div class="update-frequency">
+                            <i class="fas fa-clock"></i>
+                            <span>Auto-refresh every 5 minutes</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-content">
+                    <div class="footer-brand">
+                        <div class="footer-logo">
+                            <i class="fas fa-satellite-dish"></i>
+                            <strong>Akeyla Weather Hub</strong>
+                        </div>
+                        <p>Advanced Meteorological Intelligence Platform</p>
+                    </div>
+                    <div class="footer-links">
+                        <span>© 2024 Akeyla Systems</span>
+                        <span>•</span>
+                        <span>Enterprise Grade</span>
+                        <span>•</span>
+                        <span>Global Coverage</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
