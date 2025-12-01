@@ -432,9 +432,18 @@ body {
     cursor: pointer;
     border-bottom: 1px solid var(--border-color);
     display: flex;
-    justify-content: space-between;
+    gap: 12px;
     align-items: center;
     transition: all 0.2s ease;
+    color: var(--text-primary);
+}
+
+.suggestion-item i {
+    color: var(--primary-color);
+}
+
+.suggestion-item span {
+    color: var(--text-primary);
 }
 
 .suggestion-item:hover {
@@ -443,6 +452,14 @@ body {
 
 .suggestion-item:last-child {
     border-bottom: none;
+}
+
+.dark-theme .suggestion-item {
+    color: var(--text-primary);
+}
+
+.dark-theme .suggestion-item:hover {
+    background: rgba(236, 72, 153, 0.15);
 }
 
 .favorite-btn {
