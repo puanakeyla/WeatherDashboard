@@ -97,6 +97,18 @@ const weatherApp = {
                 this.fetchWeatherData(cityName);
             }
         });
+
+        // Forecast view navigation
+        const navBtns = document.querySelectorAll('.nav-btn');
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const view = btn.dataset.view;
+                this.switchForecastView(view);
+                
+                navBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
     },
 
     // Toggle tema gelap/terang
@@ -643,12 +655,16 @@ const weatherApp = {
                     <div class="forecast-icon">
                         <img src="https://openweathermap.org/img/wn/${iconCode}@2x.png" alt="${condition}" loading="lazy">
                     </div>
-                    <div class="forecast-temp">
-                        <span class="temp-max">H: ${maxTemp}°</span>
-                        <span class="temp-min">L: ${minTemp}°</span>
+                    <div class="forecast-main-info">
+                        <div class="forecast-temp">
+                            <span class="temp-max">${maxTemp}°</span>
+                            <span class="temp-min">${minTemp}°</span>
+                        </div>
+                        <div class="forecast-condition-group">
+                            <div class="forecast-condition">${condition}</div>
+                            <div class="forecast-desc">${description}</div>
+                        </div>
                     </div>
-                    <div class="forecast-condition">${condition}</div>
-                    <div class="forecast-desc">${description}</div>
                     <div class="forecast-details">
                         <div class="detail-item">
                             <i class="fas fa-tint"></i>
@@ -662,6 +678,267 @@ const weatherApp = {
                 </div>
             `;
         }).join('');
+    },
+
+    // Switch forecast view
+    switchForecastView(view) {
+        const detailedContainer = document.getElementById('forecastContainer');
+        const summaryContainer = document.getElementById('forecastSummary');
+        const chartsContainer = document.getElementById('forecastCharts');
+
+        detailedContainer.style.display = 'none';
+        summaryContainer.style.display = 'none';
+        chartsContainer.style.display = 'none';
+
+        if (view === 'detailed') {
+            detailedContainer.style.display = 'flex';
+        } else if (view === 'summary') {
+            summaryContainer.style.display = 'block';
+            this.renderSummaryView();
+        } else if (view === 'charts') {
+            chartsContainer.style.display = 'block';
+            this.renderChartsView();
+        }
+    },
+
+    // Render summary view
+    renderSummaryView() {
+        if (!this.state.forecastData) return;
+        
+        const container = document.getElementById('forecastSummary');
+        const dailyForecasts = this.groupForecastByDay(this.state.forecastData.list);
+        const next5Days = Object.keys(dailyForecasts)
+            .sort((a, b) => new Date(a) - new Date(b))
+            .slice(0, 5);
+
+        if (!next5Days.length) {
+            container.innerHTML = '<div class="empty-forecast">Forecast data unavailable</div>';
+            return;
+        }
+
+        const allTemps = next5Days.flatMap(date => 
+            dailyForecasts[date].map(item => item.main.temp)
+        );
+        const overallMax = Math.round(Math.max(...allTemps));
+        const overallMin = Math.round(Math.min(...allTemps));
+        const avgTemp = Math.round(allTemps.reduce((a, b) => a + b, 0) / allTemps.length);
+
+        const allConditions = next5Days.flatMap(date => 
+            dailyForecasts[date].map(item => item.weather[0].main)
+        );
+        const conditionCounts = {};
+        allConditions.forEach(c => conditionCounts[c] = (conditionCounts[c] || 0) + 1);
+        const dominantCondition = Object.keys(conditionCounts).reduce((a, b) => 
+            conditionCounts[a] > conditionCounts[b] ? a : b
+        );
+
+        const allHumidity = next5Days.flatMap(date => 
+            dailyForecasts[date].map(item => item.main.humidity)
+        );
+        const avgHumidity = Math.round(allHumidity.reduce((a, b) => a + b, 0) / allHumidity.length);
+
+        const allWind = next5Days.flatMap(date => 
+            dailyForecasts[date].map(item => item.wind.speed)
+        );
+        const avgWind = allWind.reduce((a, b) => a + b, 0) / allWind.length;
+
+        container.innerHTML = `
+            <div class="summary-grid">
+                <div class="summary-card highlight">
+                    <div class="summary-icon">
+                        <i class="fas fa-temperature-high"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Temperature Range</h3>
+                        <div class="summary-value">${overallMin}° - ${overallMax}°</div>
+                        <p class="summary-desc">Average: ${avgTemp}°</p>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Dominant Condition</h3>
+                        <div class="summary-value">${dominantCondition}</div>
+                        <p class="summary-desc">Most frequent weather</p>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Average Humidity</h3>
+                        <div class="summary-value">${avgHumidity}%</div>
+                        <p class="summary-desc">5-day average</p>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fas fa-wind"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Average Wind</h3>
+                        <div class="summary-value">${this.formatWindSpeed(avgWind)}</div>
+                        <p class="summary-desc">5-day average</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-overview">
+                <h3><i class="fas fa-chart-bar"></i> 5-Day Overview</h3>
+                <div class="day-summary-list">
+                    ${next5Days.map(date => {
+                        const dayData = dailyForecasts[date];
+                        const dayName = new Date(date).toLocaleDateString('en-US', { weekday: 'long' });
+                        const dateStr = new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+                        const temps = dayData.map(item => item.main.temp);
+                        const maxTemp = Math.round(Math.max(...temps));
+                        const minTemp = Math.round(Math.min(...temps));
+                        const conditions = [...new Set(dayData.map(item => item.weather[0].main))];
+                        
+                        return `
+                            <div class="day-summary-item">
+                                <div class="day-info">
+                                    <strong>${dayName}</strong>
+                                    <span class="day-date">${dateStr}</span>
+                                </div>
+                                <div class="day-temp-range">
+                                    <span class="range-bar" style="--min: ${minTemp}; --max: ${maxTemp};">
+                                        <span class="range-fill"></span>
+                                    </span>
+                                    <span class="temp-labels">
+                                        <span>${minTemp}°</span>
+                                        <span>${maxTemp}°</span>
+                                    </span>
+                                </div>
+                                <div class="day-conditions">
+                                    ${conditions.join(', ')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    },
+
+    // Render charts view
+    renderChartsView() {
+        if (!this.state.forecastData) return;
+        
+        const container = document.getElementById('forecastCharts');
+        const dailyForecasts = this.groupForecastByDay(this.state.forecastData.list);
+        const next5Days = Object.keys(dailyForecasts)
+            .sort((a, b) => new Date(a) - new Date(b))
+            .slice(0, 5);
+
+        if (!next5Days.length) {
+            container.innerHTML = '<div class="empty-forecast">Forecast data unavailable</div>';
+            return;
+        }
+
+        const dayLabels = next5Days.map(date => 
+            new Date(date).toLocaleDateString('en-US', { weekday: 'short' })
+        );
+
+        const maxTemps = next5Days.map(date => {
+            const temps = dailyForecasts[date].map(item => item.main.temp);
+            return Math.round(Math.max(...temps));
+        });
+
+        const minTemps = next5Days.map(date => {
+            const temps = dailyForecasts[date].map(item => item.main.temp);
+            return Math.round(Math.min(...temps));
+        });
+
+        const humidityData = next5Days.map(date => {
+            const humidities = dailyForecasts[date].map(item => item.main.humidity);
+            return Math.round(humidities.reduce((a, b) => a + b, 0) / humidities.length);
+        });
+
+        const windData = next5Days.map(date => {
+            const winds = dailyForecasts[date].map(item => item.wind.speed);
+            return (winds.reduce((a, b) => a + b, 0) / winds.length).toFixed(1);
+        });
+
+        const tempMax = Math.max(...maxTemps);
+        const tempMin = Math.min(...minTemps);
+        const humidityMax = Math.max(...humidityData);
+        const windMax = Math.max(...windData);
+
+        container.innerHTML = `
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3><i class="fas fa-thermometer-half"></i> Temperature Trend</h3>
+                    <div class="chart-container">
+                        <div class="chart-bars dual">
+                            ${dayLabels.map((day, i) => `
+                                <div class="chart-bar-group">
+                                    <div class="chart-bar-wrapper">
+                                        <div class="chart-bar temp-max" 
+                                             style="height: ${(maxTemps[i] - tempMin) / (tempMax - tempMin) * 100}%"
+                                             data-value="${maxTemps[i]}°">
+                                        </div>
+                                        <div class="chart-bar temp-min" 
+                                             style="height: ${(minTemps[i] - tempMin) / (tempMax - tempMin) * 100}%"
+                                             data-value="${minTemps[i]}°">
+                                        </div>
+                                    </div>
+                                    <span class="chart-label">${day}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="chart-legend">
+                            <span><span class="legend-dot temp-max-dot"></span> High</span>
+                            <span><span class="legend-dot temp-min-dot"></span> Low</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3><i class="fas fa-tint"></i> Humidity Levels</h3>
+                    <div class="chart-container">
+                        <div class="chart-bars single">
+                            ${dayLabels.map((day, i) => `
+                                <div class="chart-bar-group">
+                                    <div class="chart-bar-wrapper">
+                                        <div class="chart-bar humidity" 
+                                             style="height: ${(humidityData[i] / humidityMax) * 100}%"
+                                             data-value="${humidityData[i]}%">
+                                        </div>
+                                    </div>
+                                    <span class="chart-label">${day}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3><i class="fas fa-wind"></i> Wind Speed</h3>
+                    <div class="chart-container">
+                        <div class="chart-bars single">
+                            ${dayLabels.map((day, i) => `
+                                <div class="chart-bar-group">
+                                    <div class="chart-bar-wrapper">
+                                        <div class="chart-bar wind" 
+                                             style="height: ${(windData[i] / windMax) * 100}%"
+                                             data-value="${this.formatWindSpeed(windData[i])}">
+                                        </div>
+                                    </div>
+                                    <span class="chart-label">${day}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
     },
 
     // Kelompokkan forecast berdasarkan hari

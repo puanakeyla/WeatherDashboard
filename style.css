@@ -1126,13 +1126,12 @@ body {
 }
 
 .forecast-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
 .empty-forecast {
-    grid-column: 1 / -1;
     text-align: center;
     padding: 30px 0;
     color: var(--text-secondary);
@@ -1141,19 +1140,23 @@ body {
 
 .forecast-card {
     background: var(--card-bg);
-    border-radius: 16px;
-    padding: 25px;
-    text-align: center;
+    border-radius: 20px;
+    padding: 0;
     border: 1px solid var(--border-color);
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
     backdrop-filter: blur(10px);
+    display: grid;
+    grid-template-columns: 140px 100px 1fr auto;
+    align-items: center;
+    gap: 0;
+    box-shadow: var(--shadow-md);
 }
 
 .forecast-card:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-lg);
+    transform: translateX(8px);
+    box-shadow: var(--shadow-xl);
     border-color: var(--primary-color);
 }
 
@@ -1162,83 +1165,489 @@ body {
     position: absolute;
     top: 0;
     left: 0;
-    right: 0;
-    height: 4px;
+    bottom: 0;
+    width: 5px;
     background: var(--gradient-primary);
 }
 
 .forecast-date {
-    font-weight: 600;
-    margin-bottom: 15px;
+    padding: 24px 20px;
+    border-right: 1px solid var(--border-color);
+    background: var(--surface-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.forecast-date .day-name {
+    font-weight: 700;
+    font-size: 1.1rem;
     color: var(--text-primary);
-    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.forecast-date .date {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
 }
 
 .forecast-icon {
-    width: 60px;
-    height: 60px;
-    margin: 10px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-right: 1px solid var(--border-color);
 }
 
 .forecast-icon img {
-    width: 60px;
-    height: 60px;
-    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
+    width: 70px;
+    height: 70px;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.2));
+}
+
+.forecast-main-info {
+    padding: 20px 24px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 30px;
 }
 
 .forecast-temp {
     display: flex;
-    justify-content: center;
-    gap: 15px;
-    margin: 15px 0;
+    align-items: baseline;
+    gap: 12px;
 }
 
 .temp-max {
     font-weight: 700;
     color: var(--text-primary);
-    font-size: 1.2rem;
+    font-size: 1.8rem;
 }
 
 .temp-min {
     color: var(--text-secondary);
-    font-size: 1.1rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.forecast-condition-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .forecast-condition {
-    font-weight: 600;
-    font-size: 1rem;
+    font-weight: 700;
+    font-size: 1.1rem;
     color: var(--text-primary);
-    margin-bottom: 4px;
 }
 
 .forecast-desc {
     font-size: 0.9rem;
     color: var(--text-secondary);
-    margin-bottom: 12px;
     text-transform: capitalize;
+    font-weight: 500;
 }
 
 .forecast-details {
+    padding: 20px 24px;
     display: flex;
-    justify-content: center;
-    gap: 18px;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
+    flex-direction: column;
+    gap: 12px;
+    border-left: 1px solid var(--border-color);
+    background: var(--surface-muted);
+    min-width: 120px;
 }
 
 .forecast-details .detail-item {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    font-size: 0.9rem;
 }
 
 .forecast-details i {
     color: var(--primary-color);
+    font-size: 1rem;
+    width: 18px;
 }
 
 .forecast-details .detail-item span {
     color: var(--text-primary);
     font-weight: 600;
+}
+
+/* Summary View */
+.forecast-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.summary-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 25px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-md);
+}
+
+.summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary-color);
+}
+
+.summary-card.highlight {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+.summary-card.highlight .summary-icon {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+.summary-card.highlight .summary-content h3,
+.summary-card.highlight .summary-value,
+.summary-card.highlight .summary-desc {
+    color: white;
+}
+
+.summary-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--surface-muted);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: var(--primary-color);
+}
+
+.summary-content h3 {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.summary-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.summary-desc {
+    font-size: 0.85rem;
+    color: var(--text-light);
+}
+
+.summary-overview {
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 30px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+    margin-top: 10px;
+}
+
+.summary-overview h3 {
+    font-size: 1.3rem;
+    color: var(--text-primary);
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.summary-overview h3 i {
+    color: var(--primary-color);
+}
+
+.day-summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.day-summary-item {
+    display: grid;
+    grid-template-columns: 180px 1fr 150px;
+    gap: 20px;
+    align-items: center;
+    padding: 18px;
+    background: var(--surface-muted);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+}
+
+.day-summary-item:hover {
+    background: var(--primary-light);
+}
+
+.day-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.day-info strong {
+    font-size: 1.1rem;
+    color: var(--text-primary);
+}
+
+.day-date {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.day-temp-range {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+}
+
+.range-bar {
+    flex: 1;
+    height: 8px;
+    background: var(--border-color);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+}
+
+.range-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: var(--gradient-primary);
+    width: 100%;
+}
+
+.temp-labels {
+    display: flex;
+    gap: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.day-conditions {
+    text-align: right;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Charts View */
+.forecast-charts {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+.chart-card {
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 25px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+    width: 100%;
+    min-height: 350px;
+}
+
+.chart-card h3 {
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.chart-card h3 i {
+    color: var(--primary-color);
+}
+
+.chart-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    padding-top: 10px;
+}
+
+.chart-bars {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: flex-end;
+    height: 240px;
+    gap: 8px;
+    padding: 30px 5px 15px;
+    width: 100%;
+}
+
+.chart-bars.single .chart-bar-group {
+    max-width: 80px;
+}
+
+.chart-bars.dual .chart-bar-group {
+    max-width: 100px;
+}
+
+.chart-bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    max-width: 120px;
+}
+
+.chart-bar-wrapper {
+    width: 100%;
+    height: 180px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 6px;
+}
+
+.chart-bars.dual .chart-bar-wrapper {
+    gap: 8px;
+}
+
+.chart-bars.single .chart-bar-wrapper {
+    justify-content: center;
+}
+
+.chart-bar {
+    width: 100%;
+    max-width: 45px;
+    min-height: 15px;
+    border-radius: 8px 8px 0 0;
+    transition: all 0.3s ease;
+    position: relative;
+    cursor: pointer;
+}
+
+.chart-bars.single .chart-bar {
+    max-width: 60px;
+}
+
+.chart-bars.dual .chart-bar {
+    max-width: 40px;
+}
+
+.chart-bars.single .chart-bar {
+    max-width: 60px;
+}
+
+.chart-bar:hover {
+    opacity: 0.8;
+    transform: translateY(-3px);
+}
+
+.chart-bar::after {
+    content: attr(data-value);
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    background: var(--card-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    box-shadow: var(--shadow-sm);
+}
+
+.chart-bar.temp-max {
+    background: linear-gradient(180deg, #f87171, #ef4444);
+}
+
+.chart-bar.temp-min {
+    background: linear-gradient(180deg, #60a5fa, #3b82f6);
+}
+
+.chart-bar.humidity {
+    background: var(--gradient-primary);
+}
+
+.chart-bar.wind {
+    background: linear-gradient(180deg, #a78bfa, #8b5cf6);
+}
+
+.chart-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin-top: 5px;
+}
+
+.chart-legend {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border-color);
+    margin-top: 10px;
+}
+
+.chart-legend span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.legend-dot.temp-max-dot {
+    background: linear-gradient(135deg, #f87171, #ef4444);
+}
+
+.legend-dot.temp-min-dot {
+    background: linear-gradient(135deg, #60a5fa, #3b82f6);
 }
 
 .additional-info {
@@ -1476,14 +1885,27 @@ body {
         text-align: center;
     }
     
-    .forecast-grid {
-        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    .forecast-card {
+        grid-template-columns: 120px 90px 1fr auto;
     }
     
     .section-header-main {
         flex-direction: column;
         gap: 15px;
         align-items: flex-start;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .day-summary-item {
+        grid-template-columns: 150px 1fr 130px;
+        gap: 15px;
+    }
+
+    .charts-grid {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -1538,6 +1960,51 @@ body {
         gap: 15px;
         text-align: center;
     }
+    
+    .forecast-card {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+    
+    .forecast-date,
+    .forecast-icon,
+    .forecast-details {
+        border-right: none;
+        border-left: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .forecast-details {
+        border-bottom: none;
+    }
+    
+    .forecast-main-info {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .day-summary-item {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .day-temp-range {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .temp-labels {
+        justify-content: space-between;
+    }
+
+    .day-conditions {
+        text-align: left;
+    }
 }
 
 @media (max-width: 480px) {
@@ -1570,5 +2037,16 @@ body {
     
     .quick-cities {
         justify-content: center;
+    }
+    
+    .forecast-card {
+        padding: 15px 0;
+    }
+    
+    .forecast-date,
+    .forecast-icon,
+    .forecast-main-info,
+    .forecast-details {
+        padding: 15px 20px;
     }
 }

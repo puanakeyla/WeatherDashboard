@@ -268,11 +268,13 @@
                             </div>
                         </div>
                         <div class="forecast-navigation">
-                            <button class="nav-btn active">Detailed</button>
-                            <button class="nav-btn">Summary</button>
-                            <button class="nav-btn">Charts</button>
+                            <button class="nav-btn active" data-view="detailed">Detailed</button>
+                            <button class="nav-btn" data-view="summary">Summary</button>
+                            <button class="nav-btn" data-view="charts">Charts</button>
                         </div>
                         <div id="forecastContainer" class="forecast-grid"></div>
+                        <div id="forecastSummary" class="forecast-summary" style="display: none;"></div>
+                        <div id="forecastCharts" class="forecast-charts" style="display: none;"></div>
                     </section>
 
                     <!-- Additional Info -->
